@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Happy Birthday Akka</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #fbc2eb, #a6c1ee);
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  text-align: center;
+}
+
+/* Particles */
+.particle {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  background: rgba(255,255,255,0.6);
+  border-radius: 50%;
+  animation: float 10s linear infinite;
+}
+@keyframes float {
+  from { transform: translateY(100vh); }
+  to { transform: translateY(-10vh); }
+}
+
+/* Slides */
+.card {
+  position: absolute;
+  background: rgba(0,0,0,0.25);
+  padding: 30px;
+  border-radius: 20px;
+  backdrop-filter: blur(12px);
+  max-width: 400px;
+  opacity: 0;
+  transform: scale(0.94);
+  filter: blur(6px);
+  transition: all 0.8s cubic-bezier(.22,.61,.36,1);
+}
+
+.active {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0);
+  z-index: 2;
+}
+
+.fade-out {
+  opacity: 0;
+  transform: scale(1.05);
+  filter: blur(6px);
+}
+
+/* Button */
+button {
+  margin-top: 20px;
+  padding: 10px 25px;
+  border: none;
+  border-radius: 10px;
+  background: white;
+  color: black;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+button:hover { transform: scale(1.08); }
+
+/* Text */
+.type-line {
+  opacity: 0;
+  transition: 0.8s;
+}
+
+/* Glow */
+.glow {
+  animation: glowPulse 2s infinite alternate;
+}
+@keyframes glowPulse {
+  from { text-shadow: 0 0 5px #fff; }
+  to { text-shadow: 0 0 20px #fff; }
+}
+
+/* Confetti */
+.confetti {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  animation: fall linear;
+}
+@keyframes fall {
+  from { transform: translateY(-10vh); }
+  to { transform: translateY(100vh); }
+}
+</style>
+</head>
+
+<body>
+
+<script>
+/* particles */
+for(let i=0;i<35;i++){
+  let p=document.createElement("div");
+  p.className="particle";
+  p.style.left=Math.random()*100+"vw";
+  p.style.animationDuration=(5+Math.random()*5)+"s";
+  document.body.appendChild(p);
+}
+</script>
+
+<!-- Slide 1 -->
+<div class="card active" id="slide1">
+  <h1>Happy Birthday Akka</h1>
+  <button onclick="goSlide2()">Tap here ✨</button>
+</div>
+
+<!-- Slide 2 -->
+<div class="card" id="slide2">
+  <p id="line1" class="type-line">One sweet chapter done, Akka… 🎓✨</p><br>
+  <p id="line2" class="type-line">you handled everything with that calm smile of yours</p><br>
+  <p id="line3" class="type-line">always kind, always positive… that’s just you, ka</p><br>
+  <p id="line4" class="type-line">it’s really nice seeing you this way</p><br>
+  <p id="line5" class="type-line">wishing you many more happy days, beautiful moments, and all the good things ahead ✨</p>
+</div>
+
+<!-- Slide 3 -->
+<div class="card glow" id="slide3">
+  <p id="final1" style="opacity:0;">one last,</p><br>
+  <p id="final2" style="opacity:0;">don’t forget to smile ka,</p><br>
+  <p id="final3" style="opacity:0;">and take care always</p>
+</div>
+
+<!-- Music -->
+<audio id="bgMusic" loop>
+  <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8c8a73467.mp3">
+</audio>
+
+<script>
+let musicStarted = false;
+let currentSlide = 1;
+
+/* transition */
+function transition(from, to){
+  from.classList.remove("active");
+  from.classList.add("fade-out");
+
+  setTimeout(()=>{
+    from.classList.remove("fade-out");
+    to.classList.add("active");
+  },500);
+}
+
+/* music fade */
+function fadeInAudio(audio){
+  audio.volume = 0;
+  audio.play();
+  let vol = 0;
+  let fade = setInterval(()=>{
+    if(vol < 0.5){
+      vol += 0.05;
+      audio.volume = vol;
+    } else clearInterval(fade);
+  },150);
+}
+
+/* slide 2 */
+function goSlide2(){
+  currentSlide = 2;
+  transition(slide1, slide2);
+
+  if(!musicStarted){
+    fadeInAudio(bgMusic);
+    musicStarted = true;
+  }
+
+  let lines = ["line1","line2","line3","line4","line5"];
+
+  lines.forEach((id,i)=>{
+    setTimeout(()=>{
+      document.getElementById(id).style.opacity=1;
+    }, i*2200);
+  });
+
+  setTimeout(goSlide3, 12500); // balanced timing
+}
+
+/* slide 3 */
+function goSlide3(){
+  currentSlide = 3;
+  transition(slide2, slide3);
+
+  setTimeout(()=>{
+    launchConfetti();
+    final1.style.opacity=1;
+  },700);
+
+  setTimeout(()=> final2.style.opacity=1, 1300);
+  setTimeout(()=> final3.style.opacity=1, 1900);
+}
+
+/* confetti */
+function launchConfetti(){
+  for(let i=0;i<80;i++){
+    let c=document.createElement("div");
+    c.className="confetti";
+    c.style.left=Math.random()*100+"vw";
+    c.style.backgroundColor="hsl("+Math.random()*360+",100%,50%)";
+    c.style.animationDuration=(2+Math.random()*3)+"s";
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),4000);
+  }
+}
+
+/* swipe */
+let startX = 0;
+document.addEventListener("touchstart", e => startX = e.touches[0].clientX);
+document.addEventListener("touchend", e => {
+  let endX = e.changedTouches[0].clientX;
+  if(startX - endX > 50){
+    if(currentSlide === 1) goSlide2();
+    else if(currentSlide === 2) goSlide3();
+  }
+});
+</script>
+
+</body>
+</html>
